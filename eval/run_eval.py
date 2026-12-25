@@ -89,14 +89,14 @@ def main() -> None:
     graph = build_graph(store=store, manuals=manuals)
     stop = {} if args.answers else {"interrupt_before": ["generate"]}
     results = graph.batch(
-        [{"question": r["question"]} for r in rows], config={"max_concurrency": 12}, **stop
+        [{"question": r["question"], "picked": r["picked"]} for r in rows], config={"max_concurrency": 12}, **stop
     )
 
     # Every search mode gets the same query, so only the search differs.
     def compare(result: dict) -> dict:
         if not result.get("search_query") or result["route"] != "search":
             return {}
-        ids = [m.id for m in manuals]
+        ids = [result["only"]] if result["only"] else [m.id for m in manuals]
         query, keywords = result["search_query"], result["keywords"]
         found = {m: search(store, query, ids, keywords=keywords, mode=m) for m in MODES[1:]}
         return {"app": result["documents"], **found}
@@ -125,6 +125,8 @@ def main() -> None:
             {
                 "id": row["id"],
                 "question": row["question"],
+                "picked": row["picked"],
+                "only": result.get("only", ""),
                 "route": result["route"],
                 "route_ok": route_ok,
                 "search_query": result.get("search_query", ""),

@@ -147,7 +147,8 @@ We keep the original text and don't correct it. The app should report the disagr
 - **3D or OLED questions:** say the content isn't covered.
 - **Anything else not indexed:** say it wasn't found; don't answer from general knowledge.
 - **Unrelated requests** (weather, trivia, recipes): decline briefly, even when the answer is well known. Test questions Q58-Q67, Q80 and Q81 cover this.
-- **Brand and model questions** ("What model is my router?"): answered from the list of manuals, without a search. The app knows which manuals it has, not what the user owns, so it says that. Anything else a manual could plausibly answer is searched. Test questions Q72-Q79 cover this.
+- **Brand and model questions** ("What model is my router?"): answered from the list of manuals, without a search. The app knows which manuals it has, not what the user owns, so it says that. Anything else a manual could plausibly answer is searched. Test questions Q72-Q79 and Q88 cover this.
+- **A picked appliance:** a question that doesn't point to another appliance is answered from the picked one's manual only, so `PF` gets one meaning instead of two. A question that names or clearly describes another appliance ignores the pick. Test questions Q83-Q88 cover this.
 
 ## Changing a decision
 

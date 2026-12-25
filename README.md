@@ -20,7 +20,8 @@ The app handles these by searching by meaning and by exact words, then combining
 
 It covers a dryer, washer, fridge, TV, microwave, router and coffee machine.
 
-- **Start:** pick an appliance card to see sample questions, or type your own.
+- **Start:** type a question about any of the appliances, or pick one to see sample questions.
+- **Focus:** while an appliance is picked, questions are assumed to be about it. A label above the question box shows the pick, and clicking it clears it. If a question is clearly about another appliance, the app ignores the pick.
 - **Citations:** click a number such as [1] to open the manual page in the app, next to the text the answer used.
 - **How I found this:** open this section under an answer to see what was searched and how the results ranked.
 - **Recent chats:** the sidebar keeps the last 10.
@@ -29,9 +30,9 @@ It covers a dryer, washer, fridge, TV, microwave, router and coffee machine.
 
 | Question | What it shows |
 |---|---|
-| My washer is showing OE. What does it mean and how do I fix it? | Keyword search finds the page with the fix, which search by meaning ranks only tenth. |
+| My washer is showing OE. What does it mean and how do I fix it? | Keyword search finds the page with the fix, which search by meaning alone ranks too low to use. |
 | Little droplets keep appearing on the sides inside my refrigerator. Why? | Search by meaning finds "Condensation", although the question doesn't use that word. |
-| I'm getting a PF code. What should I do? | The code means different things on the washer and dryer, so the answer covers both. |
+| I'm getting a PF code. What should I do? | The code means different things on the washer and dryer, so the answer covers both. Pick the washer first and it covers only the washer. |
 | What is the model of my router? | Answered from the app's list of manuals, without a search. |
 | How long is the warranty on my dryer? | Declined, because warranty text was left out on purpose. |
 
@@ -100,7 +101,7 @@ flowchart TD
     F --> G
 ```
 
-1. **Sort.** The model decides whether to search. If so, it rewrites the question so it makes sense without the earlier chat, and picks out exact terms such as error codes.
+1. **Sort.** The model decides whether to search. If so, it rewrites the question so it makes sense without the earlier chat, and picks out exact terms such as error codes. If an appliance is picked and the question fits it, only that manual is searched.
 2. **Search.** Both indexes return up to 20 passages. If there are exact terms, the keyword index is searched for those alone.
 3. **Merge.** Reciprocal rank fusion gives a passage `1 / (60 + its place)` points from each search. Six passages go forward, always including the top two by meaning. The app shows points multiplied by 1,000. There is no separate reranking model.
 4. **Follow pointers.** If a passage says something like "See the Care in Cold Climates section", the app can look up to two such sections in the same manual.
@@ -119,35 +120,35 @@ flowchart TD
 
 ## Test results
 
-[eval/questions.csv](eval/questions.csv) has 82 questions, each with an expected answer and, where there is one, its source pages. They include everyday wording, error codes, false assumptions and questions the app should not answer.
+[eval/questions.csv](eval/questions.csv) has 88 questions, each with an expected answer and, where there is one, its source pages. They include everyday wording, error codes, false assumptions, questions asked with an appliance picked, and questions the app should not answer.
 
-**Sorting:** all 82 were handled the right way: searched, answered from the list or declined.
+**Sorting:** all 88 were handled the right way: searched, answered from the list or declined.
 
-**Search:** 63 of the questions have known source pages. "All pages found" means the results included every page a full answer needs.
+**Search:** 68 of the questions have known source pages. "All pages found" means the results included every page a full answer needs.
 
 | Search | All pages found | A needed page ranked first |
 |---|---:|---:|
-| Keyword only | 54 of 63 | 44 of 63 |
-| Meaning only | 57 of 63 | **55 of 63** |
-| Both, merged | 60 of 63 | 51 of 63 |
-| **Both, plus following pointers (the app)** | **62 of 63** | 51 of 63 |
+| Keyword only | 58 of 68 | 47 of 68 |
+| Meaning only | 63 of 68 | **62 of 68** |
+| Both, merged | 66 of 68 | 53 of 68 |
+| **Both, plus following pointers (the app)** | **67 of 68** | 53 of 68 |
 
 Merging finds more of what an answer needs, but search by meaning alone more often puts a needed page first. The app favors finding everything, because the model reads all the passages.
 
-**Answers:** 78 of 81 were good in the last run where answers were saved, before the 82nd question was added. The weak ones were about muting the microwave (says the manual doesn't cover it), smelly clothes and wrinkled shirts (each leaves out a cause).
+**Answers:** 78 of 81 were good the last time every answer was reviewed. The seven questions added since were also answered correctly. The weak ones were about muting the microwave (says the manual doesn't cover it), smelly clothes and wrinkled shirts (each leaves out a cause).
 
 **How far to trust these numbers:** results vary slightly between runs. The questions were also used while building the app, and the answers were reviewed by the AI assistant that helped build it, not by an independent person. Expect lower scores on new questions.
 
 ### Run the checks
 
 ```bash
-uv run pytest                              # 49 tests, no API calls
+uv run pytest                              # 53 tests, no API calls
 uv run python eval/run_eval.py             # sorting and search scores
 uv run python eval/run_eval.py --answers   # also saves the answers to eval/results/
 uv run python eval/judge.py                # has a model check the latest saved answers against the manual
 ```
 
-The `eval/` commands call paid APIs. The tests need the PDFs and the page readings from `ingest.py`; without them, 30 of the 49 pass. `judge.py --self-test` checks the judge against known good and bad answers. It hasn't been run yet, so treat the judge's scores with care.
+The `eval/` commands call paid APIs. The tests need the PDFs and the page readings from `ingest.py`; without them, 34 of the 53 pass. `judge.py --self-test` checks the judge against known good and bad answers. It hasn't been run yet, so treat the judge's scores with care.
 
 ## Project layout
 

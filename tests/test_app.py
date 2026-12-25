@@ -54,7 +54,7 @@ def run(llm, store, question="My dryer says d90"):
 
 
 def test_search_route_retrieves_and_answers():
-    llm, store = FakeLLM(Triage(appliances=[], route="search", search_query="dryer d90", keywords="d90")), FakeStore()
+    llm, store = FakeLLM(Triage(about_picked=False, appliances=[], route="search", search_query="dryer d90", keywords="d90")), FakeStore()
     assert run(llm, store)["answer"] == "Stop using it [1]."
     assert store.calls == [("dryer d90", "d90", {"manual_id": {"$in": ["lg-dryer"]}})]
     assert '<excerpt number="1" page="50">' in llm.prompts[0][-1]["content"]
@@ -62,7 +62,7 @@ def test_search_route_retrieves_and_answers():
 
 @pytest.mark.parametrize("route", ["warranty", "other_appliance", "out_of_scope"])
 def test_other_routes_decline_without_searching_or_answering(route):
-    llm, store = FakeLLM(Triage(appliances=[], route=route, search_query="", keywords="")), FakeStore()
+    llm, store = FakeLLM(Triage(about_picked=False, appliances=[], route=route, search_query="", keywords="")), FakeStore()
     result = run(llm, store)
     assert result["answer"] and "[" not in result["answer"] and result["documents"] == []
     assert not store.calls and not llm.prompts
@@ -75,7 +75,7 @@ def test_malformed_triage_falls_back_to_search():
 
 
 def test_no_results_and_refusals_get_a_plain_message():
-    triage = Triage(appliances=[], route="search", search_query="x", keywords="")
+    triage = Triage(about_picked=False, appliances=[], route="search", search_query="x", keywords="")
     assert "couldn't find" in run(FakeLLM(triage), FakeStore([]))["answer"]
     assert "rephrasing" in run(FakeLLM(triage, "", "content_filter"), FakeStore())["answer"]
 
@@ -105,7 +105,7 @@ def test_a_pointer_is_followed_in_its_own_manual():
             super().similarity_search(query, k, filter, keywords)
             return [table] if len(self.calls) == 1 else [table, target]
 
-    triage = Triage(appliances=[], route="search", search_query="FF", keywords="FF")
+    triage = Triage(about_picked=False, appliances=[], route="search", search_query="FF", keywords="FF")
     lookups = [Lookup(excerpt=1, query="Care in Cold Climates"), Lookup(excerpt=9, query="no such excerpt")]
     llm, store = FakeLLM(triage, follow_up=FollowUp(lookups=lookups)), Store()
     result = run(llm, store)
@@ -117,7 +117,7 @@ def test_a_pointer_is_followed_in_its_own_manual():
 
 
 def test_chat_shows_the_answer_and_its_source(monkeypatch):
-    llm = FakeLLM(Triage(appliances=[], route="search", search_query="d90", keywords="d90"))
+    llm = FakeLLM(Triage(about_picked=False, appliances=[], route="search", search_query="d90", keywords="d90"))
     ranked = DOC.model_copy(update={"metadata": DOC.metadata | {"places": [3, None], "score": 1 / 63}})
     graph = build_graph(llm, FakeStore([ranked]), [DRYER])
     monkeypatch.setattr(rag.graph, "build_graph", lambda: graph)
@@ -140,7 +140,7 @@ def test_chat_shows_the_answer_and_its_source(monkeypatch):
 
 
 def test_picking_an_appliance_suggests_questions(monkeypatch):
-    llm = FakeLLM(Triage(appliances=[], route="search", search_query="d90", keywords="d90"))
+    llm = FakeLLM(Triage(about_picked=False, appliances=[], route="search", search_query="d90", keywords="d90"))
     graph = build_graph(llm, FakeStore(), [DRYER])
     monkeypatch.setattr(rag.graph, "build_graph", lambda: graph)
     monkeypatch.setenv("PINECONE_API_KEY", "test")
@@ -151,6 +151,8 @@ def test_picking_an_appliance_suggests_questions(monkeypatch):
     assert not app.exception and not app.error
     assert app.chat_message[0].markdown[0].value == DRYER.samples[0]
     assert not any(b.key == "card-lg-dryer" for b in app.button)
+    app.button(key="clear-pick").click().run()  # the pick outlasts the question, until it's cleared
+    assert not app.exception and not any(b.key == "clear-pick" for b in app.button)
 
     # The chat is saved, and can be reopened after a new one is started.
     chat = next(b for b in app.sidebar.button if b.label == DRYER.samples[0])
@@ -185,8 +187,24 @@ def test_only_the_last_ten_chats_are_kept(chats_file):
 
 
 def test_model_questions_are_answered_from_the_list_of_manuals():
-    llm, store = FakeLLM(Triage(appliances=["Router"], route="catalog", search_query="", keywords="")), FakeStore()
+    llm, store = FakeLLM(Triage(about_picked=False, appliances=["Router"], route="catalog", search_query="", keywords="")), FakeStore()
     result = build_graph(llm, store, ready_manuals()).invoke({"question": "What model is my router?"})
     assert "TP-Link Deco X5000" in result["answer"] and "LG" not in result["answer"]
     assert not store.calls and not llm.prompts  # no search, and nothing for the model to make up
     assert all(m.display_label in catalog_message([], ready_manuals()) for m in ready_manuals())
+
+
+@pytest.mark.parametrize(
+    "picked, about_picked, searched",
+    [
+        ("lg-washer", True, ["lg-washer"]),
+        ("lg-washer", False, None),  # the question names another appliance
+        ("", True, None),  # nothing was picked, whatever the model says
+        ("gone", True, None),
+    ],
+)
+def test_a_picked_appliance_narrows_the_search(picked, about_picked, searched):
+    triage = Triage(about_picked=about_picked, appliances=[], route="search", search_query="PF", keywords="PF")
+    store = FakeStore()
+    build_graph(FakeLLM(triage), store, ready_manuals()).invoke({"question": "PF?", "picked": picked})
+    assert store.calls[0][2]["manual_id"]["$in"] == (searched or [m.id for m in ready_manuals()])

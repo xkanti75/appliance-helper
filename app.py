@@ -129,7 +129,11 @@ def describe_step(node: str, update: dict, before: list) -> list[str]:
             return ["📋 Answered from the app's list of manuals, so there was no need to search them"]
         if update["route"] != "search":
             return ["🚫 This isn't something I cover, so I didn't search the manuals"]
-        lines = [f"🔍 Searched by meaning for: *{plain(update['search_query'])}*"]
+        lines = []
+        if update["only"]:
+            manual = load_manuals()[update["only"]]
+            lines.append(f"🎯 Looked only in the {manual.brand} {manual.display_name} manual, because you picked it")
+        lines.append(f"🔍 Searched by meaning for: *{plain(update['search_query'])}*")
         if update["keywords"].strip():
             lines.append(f"🔑 Searched for the exact words: **{plain(update['keywords'])}**")
         else:
@@ -168,11 +172,12 @@ def show_steps(steps: list[str], route: str, message: int) -> None:
                 st.markdown(step)
 
 
-def find_answer(question: str, history: list[dict]) -> tuple[dict, list[str]]:
+def find_answer(question: str, history: list[dict], picked: str | None) -> tuple[dict, list[str]]:
     """Run the workflow and note what each step did."""
     result, steps = {"documents": []}, []
+    inputs = {"question": question, "history": history, "picked": picked or ""}
     with st.spinner("Checking the manuals..."):
-        for updates in get_graph().stream({"question": question, "history": history}, stream_mode="updates"):
+        for updates in get_graph().stream(inputs, stream_mode="updates"):
             for node, update in updates.items():
                 before = result["documents"]
                 result |= update
@@ -192,6 +197,7 @@ def open_chat(chat_id: str) -> None:
         if chat["id"] == chat_id:
             st.session_state.chat_id = chat_id
             st.session_state.messages = chat["messages"]
+            st.session_state.picked = None
 
 
 def chat_icon(chat: dict) -> str:
@@ -221,7 +227,21 @@ def show_sidebar() -> None:
 
 
 def pick(manual_id: str) -> None:
-    st.session_state.picked = manual_id
+    """Focus on one appliance. Picking it again clears it."""
+    st.session_state.picked = None if st.session_state.picked == manual_id else manual_id
+
+
+def show_pick() -> None:
+    """What the next question is assumed to be about, with a way to clear it."""
+    if manual := load_manuals().get(st.session_state.picked):
+        st.button(
+            f"Asking about: {manual.brand} {manual.display_name} :material/close:",
+            icon=manual.icon,
+            key="clear-pick",
+            help="Clear, to ask about any appliance",
+            on_click=pick,
+            args=(manual.id,),
+        )
 
 
 def ask(question: str) -> None:
@@ -232,7 +252,7 @@ def show_welcome() -> None:
     """A card per appliance. Picking one shows questions to try."""
     manuals = ready_manuals()
     picked = st.session_state.get("picked")
-    st.markdown("I've read the manuals so you don't have to. **Pick an appliance**, or just type your question.")
+    st.markdown("I've read the manuals so you don't have to. Ask about any appliance, or **pick one** to focus on it.")
     with st.container(horizontal=True, key="cards"):
         for m in manuals:
             name = "TV" if m.appliance == "tv" else m.appliance.capitalize()
@@ -299,7 +319,9 @@ if missing := [k for k in ("PINECONE_API_KEY", "OPENAI_API_KEY") if not os.envir
 if "chat_id" not in st.session_state:
     new_chat()
 messages = st.session_state.messages
-typed = st.chat_input("Ask about setup, settings or an error code")
+with st.bottom:
+    show_pick()
+    typed = st.chat_input("Ask about setup, settings or an error code")
 question = st.session_state.pop("asked", None) or typed
 
 # Streamlit leaves old items on the page until a run ends. Filling a placeholder replaces them at once.
@@ -322,7 +344,7 @@ if question:
     history = [{"role": m["role"], "content": m["content"]} for m in messages[-HISTORY_TURNS:]]
     with st.chat_message("assistant", avatar=AVATARS["assistant"]):
         try:
-            result, steps = find_answer(question, history)
+            result, steps = find_answer(question, history, st.session_state.picked)
         except Exception as error:  # show it in the chat instead of a stack trace
             st.error(f"Something went wrong: {error}")
             show_sidebar()
