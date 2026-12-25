@@ -114,7 +114,7 @@ def ranking_table(documents: list) -> list[str]:
         meaning, words = (f"#{place}" if place else "–" for place in d.metadata["places"])
         rows.append(f"| [{n}] | {where} | {meaning} | {words} | {1000 * d.metadata['score']:.1f} |")
     return [
-        "🏆 **How they ranked**",
+        ":material/leaderboard: **How they ranked**",
         "\n".join(rows),
         f"A passage earns 1000 ÷ ({RRF_K} + its place) points from each search, so one that both searches "
         f"found moves up. A dash means it wasn't in that search's top {CANDIDATES}. "
@@ -126,18 +126,18 @@ def describe_step(node: str, update: dict, before: list) -> list[str]:
     """What one step of the workflow in rag/graph.py did, for the viewer. before: passages found so far."""
     if node == "triage":
         if update["route"] == "catalog":
-            return ["📋 Answered from the app's list of manuals, so there was no need to search them"]
+            return [":material/list_alt: Answered from the app's list of manuals, so there was no need to search them"]
         if update["route"] != "search":
-            return ["🚫 This isn't something I cover, so I didn't search the manuals"]
+            return [":material/block: This isn't something I cover, so I didn't search the manuals"]
         lines = []
         if update["only"]:
             manual = load_manuals()[update["only"]]
-            lines.append(f"🎯 Looked only in the {manual.brand} {manual.display_name} manual, because you picked it")
-        lines.append(f"🔍 Searched by meaning for: *{plain(update['search_query'])}*")
+            lines.append(f":material/filter_alt: Looked only in the {manual.brand} {manual.display_name} manual, because you picked it")
+        lines.append(f":material/search: Searched by meaning for: *{plain(update['search_query'])}*")
         if update["keywords"].strip():
-            lines.append(f"🔑 Searched for the exact words: **{plain(update['keywords'])}**")
+            lines.append(f":material/key: Searched for the exact words: **{plain(update['keywords'])}**")
         else:
-            lines.append("🔑 Searched for the same words in the text")
+            lines.append(":material/key: Searched for the same words in the text")
         return lines
     if node == "retrieve":
         pages: dict[str, list[int]] = {}
@@ -150,9 +150,9 @@ def describe_step(node: str, update: dict, before: list) -> list[str]:
             f"{manuals[i].brand} {manuals[i].appliance} p. {', '.join(map(str, numbers))}"
             for i, numbers in pages.items()
         )
-        return [f"📖 Found {len(update['documents'])} passages: {where}"] + ranking_table(update["documents"])
+        return [f":material/menu_book: Found {len(update['documents'])} passages: {where}"] + ranking_table(update["documents"])
     if node == "follow_up":
-        lines = [f"👉 The manual pointed elsewhere, so also looked up: *{plain(q)}*" for q in update["lookups"]]
+        lines = [f":material/arrow_forward: The manual pointed elsewhere, so also looked up: *{plain(q)}*" for q in update["lookups"]]
         manuals = load_manuals()
         added = [
             f"[{n}] {manuals[d.metadata['manual_id']].brand} {manuals[d.metadata['manual_id']].appliance} "
@@ -160,7 +160,7 @@ def describe_step(node: str, update: dict, before: list) -> list[str]:
             for n, d in enumerate(update["documents"], 1)
             if n > len(before)
         ]
-        return lines + ([f"➕ Added: {', '.join(added)}"] if added else [])
+        return lines + ([f":material/add: Added: {', '.join(added)}"] if added else [])
     return []
 
 
