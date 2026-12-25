@@ -18,15 +18,7 @@ The app handles these by searching by meaning and by exact words, then combining
 
 ## The app
 
-| Appliance | Model |
-|---|---|
-| Dryer | LG DLGX4081B |
-| Washer | LG WM3700HVA |
-| Fridge | Dacor DRS425300SR |
-| TV | Sony XBR-65X900E |
-| Microwave | KitchenAid KBMS1454 |
-| Router | TP-Link Deco X5000 |
-| Coffee machine | Nespresso Vertuo Next |
+It covers a dryer, washer, fridge, TV, microwave, router and coffee machine.
 
 - **Start:** pick an appliance card to see sample questions, or type your own.
 - **Citations:** click a number such as [1] to open the manual page in the app, next to the text the answer used.
@@ -41,7 +33,7 @@ The app handles these by searching by meaning and by exact words, then combining
 | Little droplets keep appearing on the sides inside my refrigerator. Why? | Search by meaning finds "Condensation", although the question doesn't use that word. |
 | I'm getting a PF code. What should I do? | The code means different things on the washer and dryer, so the answer covers both. |
 | What is the model of my router? | Answered from the app's list of manuals, without a search. |
-| How long is the warranty on my LG dryer? | Declined, because warranty text was left out on purpose. |
+| How long is the warranty on my dryer? | Declined, because warranty text was left out on purpose. |
 
 ![An answer about the OE code with numbered citations, and the ranking table below it](docs/images/answer.png)
 
