@@ -260,7 +260,6 @@ def show_welcome() -> None:
                 name,
                 icon=m.icon,
                 key=f"card-{m.id}",
-                help=m.display_label,
                 type="primary" if m.id == picked else "secondary",
                 on_click=pick,
                 args=(m.id,),
