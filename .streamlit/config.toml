@@ -1,0 +1,22 @@
+[client]
+toolbarMode = "minimal"  # no Deploy button or developer menu
+
+[theme]
+baseFontSize = 18  # the default is 16; everything scales with it
+baseRadius = "large"
+buttonRadius = "large"
+headingFontWeights = 700
+
+[theme.light]
+primaryColor = "#C2410C"
+backgroundColor = "#FFF9F2"
+secondaryBackgroundColor = "#FFEBD6"
+textColor = "#3B2417"
+borderColor = "#F2D3B3"
+
+[theme.dark]
+primaryColor = "#C2410C"
+backgroundColor = "#241A15"
+secondaryBackgroundColor = "#36271F"
+textColor = "#FBEBDD"
+borderColor = "#5A4234"

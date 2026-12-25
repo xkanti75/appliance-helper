@@ -1,0 +1,151 @@
+# Which pages of each manual are ingested. PDF page numbers.
+# The reasons are in docs/data-decisions.md; change both together.
+#
+# image_pages:    read by the chat model as images, because text extraction fails there
+# expected_codes: codes or numbers; ingestion stops if the image reading misses any
+# drop_text:      text removed from a page, from one heading up to the next one named
+# keep_only:      the only list items to use from a page, by how they start (text pages only)
+# drop_lines:     regular expressions; matching lines are removed (text pages only)
+# drop_sections:  numbered sections to remove, for guides that number them (text pages only)
+# icon, samples:  the appliance's card in the app and the questions it suggests (all from eval/questions.csv)
+# ready:          false = page list agreed, but its cleaning rules aren't built yet
+
+lg-dryer:
+  file: LG_DLGX4081B_Dryer_Manual.pdf
+  appliance: dryer
+  brand: LG
+  model: DLGX4081B
+  ready: true
+  icon: 🌀
+  samples:
+    - "My dryer says d90. Can I keep using it?"
+    - "Why does my dryer start by itself every few minutes after it finishes?"
+    - "My socks cling together and zap me. What can I do?"
+  pages: "3, 6, 8-55, 60"
+  image_pages: "9, 12-17, 19, 20, 23, 25, 26, 28, 29, 31, 32, 36, 38-42, 47, 49, 50"
+  expected_codes:
+    13: ["48", "24", "14", "18"]  # clearances; text extraction reads "≥ 18" as "218"
+    14: ["48", "24"]
+    29: [tE1, tE2, HS, PS, PF, nP, gAS]
+    42: [CL]
+    50: [tE1, tE7, PS, d80, d90, d95]
+  keep_only:
+    6: [If you detect a strange sound, In the event of a gas leak]
+  drop_text:
+    45: {from: Wireless LAN Module Specifications, to: Smart Diagnosis}
+
+lg-washer:
+  file: LG_WM3700HVA_Washing_Machine_Manual.pdf
+  appliance: washer
+  brand: LG
+  model: WM3700HVA
+  ready: true
+  icon: 🧺
+  samples:
+    - "My washer is showing OE. What does it mean and how do I fix it?"
+    - "There's a huge thud in the walls whenever the laundry machine tops itself up. Is it broken?"
+    - "Can I clean the washer door seal with undiluted bleach?"
+  pages: "3, 5, 6, 8-32, 34-48"
+  image_pages: "8, 11-16, 18-22, 24-32, 34-39, 41-48"
+  keep_only:
+    5: [If you detect a strange sound]
+    6: [In the event of a gas leak]
+  expected_codes:
+    30: [CL]
+    36: [tCL]
+    37: [IE]
+    38: [OE]
+    47: [IE, UE, dE, dE1, dE2]
+    48: [OE, tE, FE, PE, LE, Sud, PF, FF, CL, tCL]
+
+dacor-fridge:
+  file: Dacor-UserManual-DRS425300SR_DA.pdf
+  appliance: fridge
+  brand: Dacor
+  model: DRS425300SR
+  ready: true
+  icon: 🧊
+  samples:
+    - "Little droplets keep appearing on the sides inside my refrigerator. Why?"
+    - "What water pressure does my Dacor fridge need?"
+    - "How do I switch the fridge display from Celsius to Fahrenheit?"
+  pages: "4, 12, 13, 17-50, 68"
+  image_pages: "17-24, 43, 45, 46"
+  keep_only:
+    12: [If you smell smoke]
+    13: [If a gas leak is detected, If the refrigerator emits a burning smell]
+  drop_lines:
+    - 'DA68-03581B'
+    - '^\d{4}-\d\d-\d\d .*\d+:\d\d:\d\d'
+    - '^\W*(<mark>|~~)*\W*(English|\d+)\W*(</mark>|~~)'  # page number and language tab
+
+sony-tv:
+  file: sony_xbr_65X900E_guide.pdf
+  appliance: tv
+  brand: Sony
+  model: XBR-65X900E
+  ready: true
+  icon: 📺
+  samples:
+    - "I usually doze off during movies. Can the television switch itself off?"
+    - "How do I restart my Sony TV without losing my settings?"
+    - "Where is the CineMotion setting?"
+  pages: "6, 12-27, 32-90, 92-116"
+  image_pages: "23, 24, 37, 42, 43, 59"
+  # 3D: 24-27, 102-105, 145, 146. OLED: 83, 107-111. The rest only list links: 1, 113, 171.
+  drop_sections: "1, 24-27, 83, 102-105, 107-111, 113, 145, 146, 171"
+  drop_lines:
+    - '^\d{1,3}\s*$'  # printed page number; the steps in this guide always have text
+    - '^http://helpguide\.sony\.net/.*print\.html'
+    - '^[-# ]*(<u>.*</u>\s*)+$'  # lists of links
+    - '^[-# ]*(<mark>)?(Related topics|Other supported files and formats)(</mark>)?\s*$'
+    - '^A 3D picture cannot be displayed'
+
+kitchenaid-microwave:
+  file: KitchenAid_Microwave_Manual.pdf
+  appliance: microwave
+  brand: KitchenAid
+  model: KBMS1454
+  ready: true
+  icon: 🍿
+  samples:
+    - "The glass plate spins the other way each time I heat something. Is that a defect?"
+    - "My microwave shows DOOR and won't start. Why?"
+    - "What power level should I use to melt chocolate?"
+  pages: "4-15"
+  image_pages: "4-15"
+  drop_text:
+    4: {from: IMPORTANT SAFETY INSTRUCTIONS, to: Electrical Requirements}
+  expected_codes:
+    6: [DOOR, HEAt]
+    7: [LOC, COOL]
+
+deco-router:
+  file: Deco X5000_User Guide.pdf
+  appliance: router
+  brand: TP-Link
+  model: Deco X5000
+  ready: true
+  icon: ":material/router:"  # there is no router emoji
+  samples:
+    - "What does a pulsing red light on my Deco mean?"
+    - "How do I factory reset my Deco?"
+    - "My phone can't connect to the Deco. What troubleshooting steps should I try?"
+  pages: "3-9, 19"
+  image_pages: "4"
+  drop_lines:
+    - '^\d{1,2}\s*$'  # printed page number
+
+nespresso-coffee:
+  file: US_VERTUO_NEXT_USER_MANUAL.pdf
+  appliance: coffee
+  brand: Nespresso
+  model: Vertuo Next
+  ready: true
+  icon: ☕
+  samples:
+    - "There are gritty bits at the bottom of my espresso. How do I get rid of them?"
+    - "My drink comes out lukewarm. Any fixes?"
+    - "How much coffee does the Mug size make on the Vertuo Next?"
+  pages: "4, 13-30, 32"
+  image_pages: "4, 13-30, 32"
