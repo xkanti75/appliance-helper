@@ -16,7 +16,7 @@ lg-dryer:
   brand: LG
   model: DLGX4081B
   ready: true
-  icon: 🌀
+  icon: ":material/heat:"  # the set has no dryer icon
   samples:
     - "My dryer says d90. Can I keep using it?"
     - "Why does my dryer start by itself every few minutes after it finishes?"
@@ -40,7 +40,7 @@ lg-washer:
   brand: LG
   model: WM3700HVA
   ready: true
-  icon: 🧺
+  icon: ":material/local_laundry_service:"
   samples:
     - "My washer is showing OE. What does it mean and how do I fix it?"
     - "There's a huge thud in the walls whenever the laundry machine tops itself up. Is it broken?"
@@ -64,7 +64,7 @@ dacor-fridge:
   brand: Dacor
   model: DRS425300SR
   ready: true
-  icon: 🧊
+  icon: ":material/kitchen:"
   samples:
     - "Little droplets keep appearing on the sides inside my refrigerator. Why?"
     - "What water pressure does my Dacor fridge need?"
@@ -85,7 +85,7 @@ sony-tv:
   brand: Sony
   model: XBR-65X900E
   ready: true
-  icon: 📺
+  icon: ":material/tv:"
   samples:
     - "I usually doze off during movies. Can the television switch itself off?"
     - "How do I restart my Sony TV without losing my settings?"
@@ -107,7 +107,7 @@ kitchenaid-microwave:
   brand: KitchenAid
   model: KBMS1454
   ready: true
-  icon: 🍿
+  icon: ":material/microwave:"
   samples:
     - "The glass plate spins the other way each time I heat something. Is that a defect?"
     - "My microwave shows DOOR and won't start. Why?"
@@ -126,7 +126,7 @@ deco-router:
   brand: TP-Link
   model: Deco X5000
   ready: true
-  icon: ":material/router:"  # there is no router emoji
+  icon: ":material/router:"
   samples:
     - "What does a pulsing red light on my Deco mean?"
     - "How do I factory reset my Deco?"
@@ -142,7 +142,7 @@ nespresso-coffee:
   brand: Nespresso
   model: Vertuo Next
   ready: true
-  icon: ☕
+  icon: ":material/coffee_maker:"
   samples:
     - "There are gritty bits at the bottom of my espresso. How do I get rid of them?"
     - "My drink comes out lukewarm. Any fixes?"

@@ -13,9 +13,10 @@ from rag.graph import build_graph
 from rag.store import CANDIDATES, KEEP_TOP, RRF_K
 
 HISTORY_TURNS = 6
+AVATARS = {"user": ":material/person:", "assistant": ":material/home_repair_service:"}
 CITATION = re.compile(r"\[(\d+)((?:, [^\]]*)?)\](?!\()")  # [5] or [5, p. 13], but not a link
 
-st.set_page_config(page_title="Appliance Helper", page_icon="🔧")
+st.set_page_config(page_title="Appliance Helper", page_icon=":material/home_repair_service:")
 
 
 @st.cache_resource(show_spinner=False)  # the app shows its own message
@@ -197,7 +198,7 @@ def chat_icon(chat: dict) -> str:
     """The appliance that the chat's first cited page is about."""
     manuals = load_manuals()
     cited = (s["manual_id"] for m in chat["messages"] for s in m.get("sources", []))
-    return next((manuals[i].icon for i in cited if i in manuals), "💬")
+    return next((manuals[i].icon for i in cited if i in manuals), ":material/chat:")
 
 
 def show_sidebar() -> None:
@@ -289,7 +290,7 @@ st.html("""<style>
 .st-key-chats button p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>""")
 
-st.title("🔧 What's acting up today?")
+st.title(":material/home_repair_service: What's acting up today?")
 
 if missing := [k for k in ("PINECONE_API_KEY", "OPENAI_API_KEY") if not os.environ.get(k)]:
     st.error(f"Add {' and '.join(missing)} to the .env file, then restart the app. The README has the setup steps.")
@@ -310,16 +311,16 @@ if not (messages or question):
 open_clicked_citation(messages)
 
 for number, message in enumerate(messages):
-    with st.chat_message(message["role"]):
+    with st.chat_message(message["role"], avatar=AVATARS[message["role"]]):
         st.markdown(link_citations(message["content"], message.get("sources", []), number))
         if message["role"] == "assistant":
             show_steps(message["steps"], message["route"], number)
 
 if question:
-    with st.chat_message("user"):
+    with st.chat_message("user", avatar=AVATARS["user"]):
         st.markdown(question)
     history = [{"role": m["role"], "content": m["content"]} for m in messages[-HISTORY_TURNS:]]
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar=AVATARS["assistant"]):
         try:
             result, steps = find_answer(question, history)
         except Exception as error:  # show it in the chat instead of a stack trace
