@@ -3,8 +3,6 @@
 A RAG demo that answers questions from home appliance manuals, with page citations.
 Built with Streamlit, LangChain, LangGraph, Pinecone and OpenAI.
 
-All seven manuals are ingested: LG washer and dryer, Dacor fridge, Sony TV, KitchenAid microwave, TP-Link Deco router and Nespresso Vertuo Next.
-
 Search is hybrid: each question goes to a semantic index and a keyword index in Pinecone, and the two rankings are merged. The two best semantic results are always kept. When a question contains an exact term, such as an error code, the keyword index is searched for that term alone.
 
 ## Setup
